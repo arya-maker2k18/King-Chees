@@ -45,6 +45,7 @@ jobs:
             cp -R "$dir" android/app/src/main/res/
           done
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          rm -f android/app/src/main/res/drawable/ic_launcher_background.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
           cp assets/android_icons/ic_launcher_background_432.png android/app/src/main/res/drawable/ic_launcher_background.png
           cp assets/android_icons/ic_launcher_foreground_432.png android/app/src/main/res/drawable/ic_launcher_foreground.png
           cp config/ic_launcher_adaptive.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
