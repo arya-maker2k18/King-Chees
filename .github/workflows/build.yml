@@ -1,0 +1,64 @@
+name: Build King Chess APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil repositori
+        uses: actions/checkout@v4
+
+      - name: Ekstrak proyek ZIP
+        run: unzip -o KingChess_Offline_v1.0.0.zip
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Siapkan Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Periksa sumber dan pasang Capacitor
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+          npx cap add android
+          npx cap sync android
+
+      - name: Terapkan orientasi, layar penuh, izin, dan ikon Android
+        run: |
+          mkdir -p android/app/src/main/java/com/kingchess
+          cp config/MainActivity.java android/app/src/main/java/com/kingchess/MainActivity.java
+          python3 scripts/prepare_android.py
+          for dir in assets/android_icons/mipmap-*; do
+            cp -R "$dir" android/app/src/main/res/
+          done
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cp assets/android_icons/ic_launcher_background_432.png android/app/src/main/res/drawable/ic_launcher_background.png
+          cp assets/android_icons/ic_launcher_foreground_432.png android/app/src/main/res/drawable/ic_launcher_foreground.png
+          cp config/ic_launcher_adaptive.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp config/ic_launcher_adaptive.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+      - name: Bangun APK Debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Simpan APK sebagai artefak
+        uses: actions/upload-artifact@v4
+        with:
+          name: KingChess-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
